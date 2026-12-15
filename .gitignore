@@ -1,0 +1,5 @@
+node_modules/
+.env
+src/db/*.db
+src/db/*.db-wal
+src/db/*.db-shm

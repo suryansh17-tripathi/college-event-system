@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — CampusPulse | PSIT College of Higher Education</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/admin.html" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>
+          CampusPulse Admin
+          <span class="brand-sub">Event Management &amp; Rosters</span>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/" class="nav-tab">Student Portal</a>
+        <a href="/admin.html" class="nav-tab active">Admin Dashboard</a>
+      </nav>
+
+      <div class="nav-actions" id="admin-nav-actions"></div>
+    </div>
+  </header>
+
+  <!-- Separate Admin Login Screen -->
+  <section id="admin-login-view" class="auth-center">
+    <div class="auth-card">
+      <h1>Administrator Sign In</h1>
+      <p class="subtitle">Manage college events, seat capacities, and download student registration rosters.</p>
+
+      <div id="admin-login-error" class="form-error hidden"></div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-username">Admin Username or Email</label>
+          <input type="text" id="admin-username" placeholder="e.g. admin or admin@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" placeholder="Enter admin password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="admin-login-btn">Sign In to Admin Panel</button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-box-title">Demo Admin Account</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+          <span>Username: <code>admin</code> &middot; Password: <code>Admin@123</code></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-admin">Fill Demo Admin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard View -->
+  <main id="admin-dashboard-view" class="container hidden">
+    <section class="hero" style="margin-bottom: 1.25rem;">
+      <div>
+        <h1>Event Management Admin Panel</h1>
+        <p>Create, edit, and remove campus events, monitor seat utilization in real time, and export registered student lists as CSV.</p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-primary" id="open-add-event-btn" style="background: #fff; color: var(--navy);">
+          + Add New Event
+        </button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Events</div>
+        <div class="stat-value" id="adm-stat-events">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Registrations</div>
+        <div class="stat-value" id="adm-stat-regs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining Seats</div>
+        <div class="stat-value" id="adm-stat-remaining">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Full Events</div>
+        <div class="stat-value" id="adm-stat-full">0</div>
+      </div>
+    </section>
+
+    <div class="toolbar" style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+      <div class="search-box" style="max-width: 420px;">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input type="search" id="admin-event-search" placeholder="Filter events by title, category, or venue..." />
+      </div>
+      <button type="button" class="btn btn-primary" id="toolbar-add-event-btn">+ Add Event</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Category</th>
+              <th>Date &amp; Time</th>
+              <th>Venue</th>
+              <th>Seats (Reg / Total)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-events-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Event Modal -->
+  <div id="event-form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="event-modal-title">Add New Event</h2>
+        <button type="button" class="modal-close" id="close-event-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="event-form-error" class="form-error hidden"></div>
+        <form id="event-form">
+          <input type="hidden" id="evt-id" />
+          <div class="form-group">
+            <label for="evt-title">Event Title</label>
+            <input type="text" id="evt-title" placeholder="e.g. Cloud Native Summit 2027" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="evt-category">Category</label>
+              <select id="evt-category" required>
+                <option value="Technical">Technical</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Sports">Sports</option>
+                <option value="Seminar">Seminar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="evt-seats">Total Seats</label>
+              <input type="number" id="evt-seats" min="1" placeholder="50" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="evt-date">Event Date</label>
+              <input type="date" id="evt-date" required />
+            </div>
+            <div class="form-group">
+              <label for="evt-time">Start Time</label>
+              <input type="time" id="evt-time" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="evt-venue">Venue</label>
+              <input type="text" id="evt-venue" placeholder="e.g. Main Auditorium" required />
+            </div>
+            <div class="form-group">
+              <label for="evt-organizer">Organizer</label>
+              <input type="text" id="evt-organizer" placeholder="e.g. IEEE Student Branch" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="evt-description">Description</label>
+            <textarea id="evt-description" rows="3" placeholder="Brief summary of the event, agenda, and eligibility..." required></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem;">
+            <button type="button" class="btn btn-secondary" id="cancel-event-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="save-event-btn">Save Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registered Students Modal -->
+  <div id="students-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="students-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="students-modal-title">Registered Students</h2>
+          <p id="students-modal-subtitle" style="margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--text-muted);"></p>
+        </div>
+        <button type="button" class="modal-close" id="close-students-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <div class="search-box" style="max-width: 340px;">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" id="roster-search" placeholder="Search roll no, name, email, dept..." />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="modal-export-csv-btn">Export CSV</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Department</th>
+                  <th>Registered At</th>
+                </tr>
+              </thead>
+              <tbody id="students-roster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Developed by Suryansh Tripathi | Roll No: 25261102362 | PSIT College of Higher Education</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

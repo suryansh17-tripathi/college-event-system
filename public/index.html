@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — PSIT College of Higher Education Event Management System</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>
+          CampusPulse
+          <span class="brand-sub">College Event Portal</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <button type="button" class="nav-tab active" data-view="upcoming">Upcoming Events</button>
+        <button type="button" class="nav-tab" data-view="my-registrations" id="my-reg-tab">My Registrations</button>
+        <a href="/admin.html" class="nav-tab">Admin Portal</a>
+      </nav>
+
+      <div class="nav-actions" id="nav-auth-area">
+        <button type="button" class="btn btn-secondary btn-sm" id="open-login-btn">Student Login</button>
+        <button type="button" class="btn btn-primary btn-sm" id="open-signup-btn">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Discover &amp; Register for Campus Events</h1>
+        <p>Browse upcoming hackathons, technical workshops, cultural fests, and sports tournaments across campus. Instant seat tracking with one-click student registration.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="stat-upcoming-count">0</span>
+          <span class="hero-stat-label">Upcoming Events</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="stat-seats-left">0</span>
+          <span class="hero-stat-label">Seats Available</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Events View -->
+    <section id="view-upcoming">
+      <div class="toolbar">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="search"
+              id="event-search"
+              placeholder="Search by event title, venue, organizer, or keyword..."
+              aria-label="Search upcoming events"
+            />
+          </div>
+          <span id="results-count" style="font-size: 0.85rem; color: var(--text-light); font-weight: 600;"></span>
+        </div>
+        <div class="category-pills" id="category-pills" role="group" aria-label="Filter by category">
+          <button type="button" class="pill active" data-category="All">All</button>
+        </div>
+      </div>
+
+      <div id="events-grid" class="events-grid"></div>
+    </section>
+
+    <!-- My Registrations View -->
+    <section id="view-my-registrations" class="hidden">
+      <div class="toolbar" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem; color: var(--navy);">My Registered Events</h2>
+          <p style="margin: 0.2rem 0 0; font-size: 0.86rem; color: var(--text-muted);">View your confirmed campus event passes or cancel a registration to free up a seat.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="back-to-events-btn">Browse All Events</button>
+      </div>
+      <div id="my-registrations-grid" class="events-grid"></div>
+    </section>
+  </main>
+
+  <!-- Student Login & Signup Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Student Portal Access</h2>
+        <button type="button" class="modal-close" id="close-auth-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab active" data-auth-tab="login">Student Login</button>
+          <button type="button" class="modal-tab" data-auth-tab="signup">New Student Sign Up</button>
+        </div>
+
+        <div id="auth-error" class="form-error hidden"></div>
+
+        <!-- Login Form -->
+        <form id="student-login-form">
+          <div class="form-group">
+            <label for="login-identifier">College Email or Roll No</label>
+            <input type="text" id="login-identifier" placeholder="e.g. aarav.sharma@college.edu or CS2024001" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Login to Student Account</button>
+
+          <div class="demo-box">
+            <div class="demo-box-title">Demo Student Credentials (Click to fill)</div>
+            <div class="demo-btns">
+              <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-id="CS2024001" data-pw="Student@123">
+                Aarav (CS2024001)
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-id="EC2024014" data-pw="Student@123">
+                Priya (EC2024014)
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="student-signup-form" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signup-roll">Roll No</label>
+              <input type="text" id="signup-roll" placeholder="e.g. CS2024099" required />
+            </div>
+            <div class="form-group">
+              <label for="signup-dept">Department</label>
+              <select id="signup-dept" required>
+                <option value="">Select department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics &amp; Communication</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Business Administration">Business Administration</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" placeholder="Enter your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="signup-email">College Email</label>
+            <input type="email" id="signup-email" placeholder="student@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password (min 6 characters)</label>
+            <input type="password" id="signup-password" placeholder="Create a password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="signup-submit-btn">Create Student Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Developed by Suryansh Tripathi | Roll No: 25261102362 | PSIT College of Higher Education</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

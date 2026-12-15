@@ -1,0 +1,27 @@
+{
+  "name": "college-event-management-system",
+  "version": "1.0.0",
+  "description": "Full Stack College Event Management System using Node.js, Express, SQLite, and HTML/CSS/JavaScript",
+  "author": "Suryansh Tripathi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "college",
+    "events",
+    "express",
+    "sqlite",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
